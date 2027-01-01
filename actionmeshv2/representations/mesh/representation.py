@@ -271,6 +271,7 @@ class MeshRepresentation(Representation):
                 num_tokens=NUM_TOKENS,
                 guidance_scale=config.image_to_3d_guidance,
                 generator=torch.Generator(device=generator_device).manual_seed(seed),
+                use_flash_decoder=True,
                 return_dict=False,
                 **extraction_options,
             )

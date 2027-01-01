@@ -35,7 +35,7 @@ def test_missing_grid_does_not_invent_surface():
 
 def test_flash_geometry_uses_explicit_extractor_without_importing_diso(monkeypatch):
     monkeypatch.setitem(sys.modules, "diso", None)
-    from triposg.inference_utils import flash_extract_geometry
+    from triposg.flashvdm import flash_extract_geometry
 
     class SphereVAE:
         decoder = SimpleNamespace(set_topk=lambda enabled: None)
