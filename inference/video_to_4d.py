@@ -155,9 +155,7 @@ def _parser() -> argparse.ArgumentParser:
 def _check_files(args: argparse.Namespace) -> None:
     """Raise before anything is loaded if the asset or the output folder would be
     refused."""
-    validate_mps_workflow(
-        args.device, args.representation, extracts_mesh=args.asset is None
-    )
+    validate_mps_workflow(args.device, args.representation)
     if os.path.isfile(args.output):
         raise ValueError(f"--output must be a folder, {args.output} is a file")
     if args.asset is not None:
