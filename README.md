@@ -30,8 +30,8 @@ https://github.com/user-attachments/assets/80dd00be-aa39-430b-8687-d7d6345293f9
 ## Installation
 
 The CUDA workflow uses an NVIDIA GPU and [PyTorch](https://pytorch.org/get-started)
->= 2.4 with torchvision for your CUDA version. Apple Silicon can animate a
-supplied mesh using PyTorch's MPS backend.
+>= 2.4 with torchvision for your CUDA version. Apple Silicon uses PyTorch's MPS
+backend for mesh workflows.
 
 ```bash
 git clone https://github.com/facebookresearch/ActionMeshV2.git
@@ -44,9 +44,10 @@ pip install gsplat --no-binary gsplat --no-build-isolation
 ```
 
 **On Apple Silicon**, install macOS builds of PyTorch and torchvision with MPS
-support and omit the `diso` and `gsplat` commands. Add `--device mps` and
-provide a GLB or OBJ with `--asset`. The models run on MPS and the
-double-precision mesh deformation runs on the CPU. Video-only generation and
+support and omit the `diso` and `gsplat` commands. Add `--device mps` to animate
+a supplied GLB or OBJ. To generate the mesh from video, use a TripoSG checkout
+that accepts the `surface_extractor` callback and omit `--asset`. The models run
+on MPS. Surface extraction and double-precision deformation run on the CPU.
 3D Gaussians require CUDA.
 
 The weights are downloaded from Hugging Face on first use (into its cache, or `--local_dir <folder>`):
@@ -66,6 +67,8 @@ The weights are downloaded from Hugging Face on first use (into its cache, or `-
 ```bash
 # Mesh
 python inference/video_to_4d.py --input assets/alien --output output/alien
+# Mesh on Apple Silicon, with the TripoSG callback available
+python inference/video_to_4d.py --input assets/alien --output output/alien-mps --device mps --low_vram
 # 3D Gaussians
 python inference/video_to_4d.py --input assets/robot_dance --representation gaussians --output output/robot_dance
 ```

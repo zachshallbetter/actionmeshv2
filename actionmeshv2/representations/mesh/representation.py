@@ -253,6 +253,13 @@ class MeshRepresentation(Representation):
         """Reference mesh generated from an image by TripoSG (see
         ``Representation.generate``), cleaned (``clean_mesh``) and scaled into the box."""
         config, pipeline = self.config, self.image_to_3d
+        generator_device = self.device
+        extraction_options = {}
+        if self.device.type == "mps":
+            from actionmeshv2.representations.mesh.surface import extract_surface
+
+            generator_device = torch.device("cpu")
+            extraction_options["surface_extractor"] = extract_surface
         with (
             self._on_device(pipeline),
             _reuse_decoder_kv_cache(pipeline.vae),
@@ -263,8 +270,10 @@ class MeshRepresentation(Representation):
                 num_inference_steps=config.image_to_3d_steps,
                 num_tokens=NUM_TOKENS,
                 guidance_scale=config.image_to_3d_guidance,
-                generator=torch.Generator(device=self.device).manual_seed(seed),
+                generator=torch.Generator(device=generator_device).manual_seed(seed),
+                use_flash_decoder=True,
                 return_dict=False,
+                **extraction_options,
             )
         mesh = clean_mesh(
             meshes[0],

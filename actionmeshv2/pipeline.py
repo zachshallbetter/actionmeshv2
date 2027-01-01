@@ -80,7 +80,7 @@ def validate_mps_workflow(
     if torch.device(device).type == "mps" and (
         representation != "mesh" or extracts_mesh
     ):
-        raise ValueError("MPS supports animation with a supplied mesh")
+        raise ValueError("MPS supports mesh animation. Gaussian splats and couple() require CUDA.")
 
 
 @dataclass
@@ -217,7 +217,7 @@ class ActionMeshV2:
             local_dir: Download folder (``<local_dir>/<repository>``). Default: the
                 Hugging Face cache (``~/.cache/huggingface``, or ``$HF_HOME``).
             device: Inference device (e.g. "cuda", "cuda:1", "mps"). MPS supports
-                animating supplied meshes with a CPU deformation solve.
+                mesh animation with a CPU deformation solve.
             verbose: Log each stage and show progress bars.
             config: Overrides of ``ActionMeshV2Config`` fields, e.g.
                 ``mesh=MeshConfig(face_decimation=50_000)``.
@@ -255,7 +255,7 @@ class ActionMeshV2:
                 decodes every frame (3D Gaussians) always loads it.
         """
         representation = self.representation
-        validate_mps_workflow(self.device, representation.name, extracts_mesh=generate or couple)
+        validate_mps_workflow(self.device, representation.name, extracts_mesh=couple)
         self._load_animation_models()
         if generate:
             with self._stage("Loading the image-to-3D models"):
@@ -285,7 +285,6 @@ class ActionMeshV2:
             ``GaussiansAnimation``.
         """
         config, representation = self.config, self.representation
-        validate_mps_workflow(self.device, representation.name, extracts_mesh=asset is None)
         if len(frames) < config.window_size:
             raise ValueError(
                 f"at least {config.window_size} frames are needed, got {len(frames)}"

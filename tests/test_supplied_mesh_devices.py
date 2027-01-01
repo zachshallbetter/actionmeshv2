@@ -68,10 +68,10 @@ def test_animate_supplied_mesh_follows_motion(device, monkeypatch):
     np.testing.assert_allclose(result.vertices[:, 0], animation.node_positions[:, 0], atol=1e-6)
 
 
-def test_mps_requires_supplied_mesh_before_loading_weights():
-    with pytest.raises(ValueError, match="supplied mesh"):
+def test_mps_rejects_unsupported_workflows_before_loading_weights():
+    with pytest.raises(ValueError, match="require CUDA"):
         ActionMeshV2.from_pretrained(device="mps", representation="gaussians")
-    with pytest.raises(ValueError, match="supplied mesh"):
+    with pytest.raises(ValueError, match="require CUDA"):
         validate_mps_workflow("mps", "mesh", extracts_mesh=True)
     validate_mps_workflow("mps", "mesh")
     validate_mps_workflow("cuda", "gaussians", extracts_mesh=True)
